@@ -2,7 +2,15 @@
 	import { unread } from '$lib/unread.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { AppBar, Button } from '$lib/components/ui';
+	import { onMount } from 'svelte';
+	import { AppBar, Button, Switch } from '$lib/components/ui';
+	import { dev } from '$app/environment';
+	import {
+		isChristmasSeason,
+		previewForced,
+		readDecorEnabled,
+		setDecorEnabled
+	} from '$lib/seasonal';
 	import { clearPrivateCaches } from '$lib/offlineCache';
 	import { releasePushOnSignOut } from '$lib/push';
 	import { APP_BUILD } from '$lib/version';
@@ -24,6 +32,14 @@
 	let permissions = $derived(data.permissions ?? []);
 
 	let loading = $state(false);
+
+	// Schalter nur in der Weihnachtszeit; gilt pro Gerät.
+	let season = $state(false);
+	let decor = $state(true);
+	onMount(() => {
+		season = isChristmasSeason(new Date()) || (dev && previewForced());
+		decor = readDecorEnabled();
+	});
 
 	async function signOut() {
 		loading = true;
@@ -106,6 +122,16 @@
 			</Button>
 		{/if}
 
+		{#if season}
+			<div class="decor">
+				<Switch
+					label="Weihnachtsdeko auf der Startseite"
+					bind:checked={decor}
+					onchange={() => setDecorEnabled(decor)}
+				/>
+			</div>
+		{/if}
+
 		<div class="logout">
 			<Button variant="ghost" fullWidth disabled={loading} onclick={signOut}>
 				{#snippet iconLeft()}<LogOut size={18} />{/snippet}
@@ -129,6 +155,10 @@
 	}
 	.logout {
 		margin-top: var(--space-3);
+	}
+	.decor {
+		margin-top: var(--space-2);
+		padding: var(--space-2) var(--space-1);
 	}
 	.version {
 		display: flex;

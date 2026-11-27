@@ -5,6 +5,7 @@
 	import type { Status } from '$lib/components/ui';
 	import EventCard from '$lib/components/EventCard.svelte';
 	import NewsCard from '$lib/components/NewsCard.svelte';
+	import XmasDecor from '$lib/components/XmasDecor.svelte';
 	import { Bell } from '@lucide/svelte';
 	import { isEventRunning } from '$lib/dates';
 	import { rsvpCounts } from '$lib/rsvp';
@@ -28,21 +29,25 @@
 </script>
 
 <div class="shell">
-	<AppBar title="Bonn-Rheinaue" eyebrow="Lions Club" large bordered>
-		{#snippet leading()}
-			<img class="appbar-emblem" src="/icons/lions-emblem.png" alt="" />
-		{/snippet}
-		{#snippet trailing()}
-			<button
-				class="bell"
-				aria-label="Benachrichtigungen"
-				onclick={() => goto(resolve('/benachrichtigungen'))}
-			>
-				<Bell size={22} />
-				{#if data.unread > 0}<span class="bell__badge">{data.unread}</span>{/if}
-			</button>
-		{/snippet}
-	</AppBar>
+	<div class="hero">
+		<AppBar title="Bonn-Rheinaue" eyebrow="Lions Club" large bordered>
+			{#snippet leading()}
+				<img class="appbar-emblem" src="/icons/lions-emblem.png" alt="" />
+			{/snippet}
+			{#snippet trailing()}
+				<button
+					class="bell"
+					aria-label="Benachrichtigungen"
+					onclick={() => goto(resolve('/benachrichtigungen'))}
+				>
+					<Bell size={22} />
+					{#if data.unread > 0}<span class="bell__badge">{data.unread}</span>{/if}
+				</button>
+			{/snippet}
+		</AppBar>
+		<!-- Saisonale Deko (1. Advent bis 6. Januar), blendet sich selbst ein. -->
+		<XmasDecor />
+	</div>
 
 	<main class="shell__body">
 		<section class="block">
@@ -82,6 +87,9 @@
 </div>
 
 <style>
+	.hero {
+		position: relative;
+	}
 	.appbar-emblem {
 		width: 32px;
 		height: 32px;

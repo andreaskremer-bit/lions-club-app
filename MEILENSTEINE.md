@@ -684,3 +684,15 @@ Anlass: In den Meldungen standen Partner(innen) unter „Gäste“, beim Mitglie
 - **Wortwahl:** „Partner(in)“/„Partner(innen)“ wie „Präsident(in)“ (User-Entscheidung); die bisherigen „Partner/in“-Beschriftungen auf Profil, Bearbeiten und Geburtstage mit umgestellt.
 - **Im Browser geprüft** (lokaler Stack, Dev-Server, 390 px): Karte mit und ohne Profil-Partner, Meldungen, Sheet, Teilnehmerliste; „Ist Partner(in)“ durchgeklickt.
 - **Tests:** 246 pgTAP (neu `companion_partner_test.sql`, 8), 179 Unit (neu `meldungen.test.ts`).
+
+## Weihnachtsdeko auf der Startseite (2026-11-27)
+
+Anlass: Wunsch des Webmasters, in der Adventszeit etwas Weihnachtsstimmung in die App zu bringen.
+
+- **Zeitraum:** 1. Advent bis einschließlich 6. Januar in Europe/Berlin, jedes Jahr automatisch ohne Deploy (`src/lib/seasonal.ts`; 1. Advent = vierter Sonntag vor dem 25.12.). Unit-Tests für frühesten/spätesten 1. Advent und den Wechsel um Mitternacht Berliner Zeit.
+- **Inhalt** (`src/lib/components/XmasDecor.svelte`, nur im Kopf der Startseite): kurzer Tannenzweig am oberen Rand rechts mit Christbaumkugel in Lions-Blau mit Goldkappe (schwingt beim Öffnen aus), leiser Dauerschnee, Schneedecke auf der Unterkante, die nach gut einer Minute ausgewachsen ist und dann nicht weiter wächst. Alles eigenes SVG/CSS, keine fremde Quelle (CSP unverändert).
+- **Rücksichten:** Kugel hängt zwischen Titelende und Glocke, Hügel bleiben unter dem Titel, über das Lions-Emblem fallen keine Flocken (Markenvorgabe Freiraum). `aria-hidden`, keine Pointer-Events, nur `transform`/`opacity` animiert, im Hintergrund pausiert der Browser. Bei „Bewegung reduzieren“ ruhende Kristalle und fertige Schneedecke ohne Animation. Kein Vollbild-Layer (vgl. TabBar-Glitch in iOS-Standalone-PWAs).
+- **Gemeinsame Uhr ab erstem Öffnen der Startseite pro App-Sitzung:** Nach einem Seitenwechsel laufen Schnee und Schneedecke per negativem `animation-delay` weiter, statt neu zu beginnen.
+- **Abschalten:** Schalter „Weihnachtsdeko auf der Startseite“ unter „Mehr“, nur in der Saison sichtbar, pro Gerät (localStorage `lions-deko-weihnachten`, keine Personendaten, nicht im Logout-Wipe). Dev-Vorschau außerhalb der Saison: `localStorage['lions-deko-vorschau'] = '1'` (wirkt nur im Dev-Server).
+- **Im Browser geprüft** (lokaler Stack, Dev-Server, 390 und 320 px, Chromium): Verlauf über 75 s, Seitenwechsel, „Bewegung reduzieren“, Schalter aus → keine Deko.
+- **Tests:** 185 Unit (neu `seasonal.test.ts`, 6).
