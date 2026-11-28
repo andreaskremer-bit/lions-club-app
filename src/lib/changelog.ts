@@ -29,15 +29,6 @@ export type ChangelogEntry = {
 /** Neueste zuerst. */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
-		date: '2026-11-27',
-		changes: [
-			{
-				kind: 'neu',
-				text: 'Vom 1. Advent bis zum 6. Januar schneit es auf der Startseite. Wer das nicht mag, schaltet die Weihnachtsdeko unter „Mehr“ ab.'
-			}
-		]
-	},
-	{
 		date: '2026-11-20',
 		changes: [
 			{

@@ -696,3 +696,4 @@ Anlass: Wunsch des Webmasters, in der Adventszeit etwas Weihnachtsstimmung in di
 - **Abschalten:** Schalter „Weihnachtsdeko auf der Startseite“ unter „Mehr“, nur in der Saison sichtbar, pro Gerät (localStorage `lions-deko-weihnachten`, keine Personendaten, nicht im Logout-Wipe). Dev-Vorschau außerhalb der Saison: `localStorage['lions-deko-vorschau'] = '1'` (wirkt nur im Dev-Server).
 - **Im Browser geprüft** (lokaler Stack, Dev-Server, 390 und 320 px, Chromium): Verlauf über 75 s, Seitenwechsel, „Bewegung reduzieren“, Schalter aus → keine Deko.
 - **Tests:** 185 Unit (neu `seasonal.test.ts`, 6).
+- **Bewusst ohne Changelog-Eintrag (2026-11-28):** Die Deko soll eine Überraschung sein. Der Eintrag vom 27.11. ist wieder raus, damit „Neu in der App“ und „Was ist neu“ nichts verraten. Geräte, die die Karte am 27./28.11. schon gesehen haben, merken sich das Datum 2026-11-27; das bleibt harmlos, weil künftige Einträge ein späteres Datum tragen.
