@@ -5,12 +5,18 @@
 
 	type Pt = { x: number; y: number };
 
-	// Zweig als quadratische Bézierkurve am oberen Rand: kommt rechts oben (über der
-	// Glocke) von außerhalb herein und läuft nach links aus. Die Nadeln bleiben oberhalb
-	// von y≈20, die Kugel endet über der Oberkante des Titels (dort ab y≈38).
+	// Zweig als quadratische Bézierkurve: kommt rechts oben (über der Glocke) von außerhalb
+	// herein und läuft nach links aus. Das SVG sitzt 18 px unter der Oberkante (`.branch`),
+	// weil iOS ab 26 (Liquid Glas) die obersten ~16 px unter der Statusleiste weichzeichnet.
+	// Damit ist der Platz knapp, in Kopf-Koordinaten (vermessen am iPhone, 375 und 393 pt):
+	// Nadeln in Mitte und links ab y≈17, über dem Glockensymbol (ab y≈33) bis y≈32; nur die
+	// Ecke rechts oben ragt in den Verlauf, dort kommt der Zweig ohnehin von außen. Die
+	// Kugel hängt in der Lücke zwischen Titelende (375 pt: Breite − 85) und Glocke
+	// (Breite − 48), auch mit Pendelausschlag. Kurve, Nadellänge oder Aufhängepunkt nur
+	// zusammen mit diesen Maßen ändern.
 	const P0: Pt = { x: 150, y: -8 };
-	const P1: Pt = { x: 95, y: 17 };
-	const P2: Pt = { x: 12, y: 6 };
+	const P1: Pt = { x: 95, y: 13 };
+	const P2: Pt = { x: 12, y: 7 };
 
 	function at(t: number): Pt {
 		const u = 1 - t;
@@ -43,7 +49,7 @@
 		};
 		let i = 0;
 		for (let t = 0.03; t <= 0.99; t += 0.019, i++) {
-			const base = 12.5 - 5.5 * t;
+			const base = 9.5 - 3.5 * t;
 			for (const side of [1, -1]) {
 				// hintere Lage: steiler, kürzer
 				needle(t + 0.009, side, base * 0.8, 1.2 + 0.12 * jitter(i, side), 0);
@@ -59,7 +65,13 @@
 		}
 	}
 	const stem = `M${P0.x} ${P0.y}Q${P1.x} ${P1.y} ${P2.x} ${P2.y}`;
-	const hook = at(0.7); // Aufhängepunkt der Kugel: zwischen Titelende und Glocke
+	const hook = at(0.6); // Aufhängepunkt der Kugel: zwischen Titelende und Glocke
+	// Unter 372 px Breite rückt das Titelende an die Glocke heran (360 dp: Breite − 70,
+	// 320 pt: gekürzter Titel bis Breite − 68). Dann hängt eine kleinere Kugel weiter rechts.
+	const hookNarrow = at(0.55);
+	const hookStyle =
+		`--hook:translate(${f(hook.x)}px,${f(hook.y)}px);` +
+		`--hook-narrow:translate(${f(hookNarrow.x)}px,${f(hookNarrow.y)}px) scale(0.78)`;
 
 	// Schneeflocken: feste Pseudozufallsfolge, damit das Bild bei jedem Start gleich ruhig wirkt.
 	function rng(seed: number) {
@@ -128,7 +140,7 @@
 	const resting = [
 		{ x: 3, y: 8, size: 8 }, // oben links, über dem Emblem
 		{ x: 37, y: 10, size: 7 }, // hinter „LIONS CLUB“
-		{ x: 80, y: 52, size: 8 } // zwischen Titel und Glocke
+		{ x: 56, y: 26, size: 8 } // über dem Titel, links vom Zweig (rechts hängt die Kugel)
 	];
 
 	/**
@@ -240,7 +252,7 @@
 
 		<svg class="branch" viewBox="0 0 140 44" width="140" height="44">
 			<!-- Faden + Kugel zuerst, damit der Zweig den Aufhänger überdeckt. -->
-			<g transform="translate({f(hook.x)} {f(hook.y)})">
+			<g class="hook" style={hookStyle} transform="translate({f(hook.x)} {f(hook.y)})">
 				<g class="swing">
 					<line x1="0" y1="0" x2="0" y2="2.5" stroke="#b98a22" stroke-width="1" />
 					<path d="M-1.8 3.1a1.8 1.8 0 1 1 3.6 0" fill="none" stroke="#b98a22" stroke-width="0.9" />
@@ -283,12 +295,22 @@
 		position: absolute;
 	}
 
-	/* Zweig am oberen Rand, rechts angeschnitten (über der Glocke). */
+	/* Zweig knapp unter dem oberen Rand, rechts angeschnitten (über der Glocke). Nicht
+	   höher setzen: iOS zeichnet den Streifen unter der Statusleiste weich (Maße oben). */
 	.branch {
 		position: absolute;
-		top: 0;
+		top: 18px;
 		right: 0;
 		overflow: visible;
+	}
+	/* CSS-transform schlägt das transform-Attribut (das bleibt als Rückfall stehen). */
+	.hook {
+		transform: var(--hook);
+	}
+	@media (max-width: 371px) {
+		.hook {
+			transform: var(--hook-narrow);
+		}
 	}
 	.swing {
 		transform-origin: 0 0;

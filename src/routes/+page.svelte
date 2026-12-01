@@ -98,6 +98,7 @@
 	}
 	.bell {
 		position: relative;
+		z-index: 1; /* vor der Weihnachtsdeko: der Zweig läuft hinter dem Zähler durch */
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
